@@ -1,0 +1,93 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">我的看球紀錄</h3>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-4">
+    <label class="form-label">聯盟</label>
+    <select class="form-select" name="league" id="leagueSelect">
+      <option value="">全部</option>
+      {% for lg in leagues %}
+        <option value="{{ lg.id }}" {% if selected_league_id|stringformat:"s" == lg.id|stringformat:"s" %}selected{% endif %}>
+          {{ lg.name }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-md-4">
+    <label class="form-label">球隊</label>
+    <select class="form-select" name="team" id="teamSelect" data-selected-team="{{ selected_team_id }}">
+      <option value="">全部</option>
+      {% for t in teams %}
+        <option value="{{ t.id }}" {% if selected_team_id|stringformat:"s" == t.id|stringformat:"s" %}selected{% endif %}>
+          {{ t.name }}
+        </option>
+      {% endfor %}
+    </select>
+  </div>
+
+  <div class="col-md-4 d-flex align-items-end gap-2">
+    <button class="btn btn-primary">篩選</button>
+    <a class="btn btn-outline-secondary" href="{% url 'log_list' %}">清除</a>
+  </div>
+</form>
+
+<div class="table-responsive">
+<table class="table table-striped align-middle">
+  <thead>
+    <tr>
+      <th>日期</th>
+      <th>聯盟</th>
+      <th>對戰</th>
+      <th>比分</th>
+      <th>球場</th>
+      <th>備註</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    {% for log in logs %}
+      <tr>
+        <td>{{ log.game_date }}</td>
+        <td>{{ log.league.slug|upper }}</td>
+
+        <td>
+          {% if log.opponent_team %}
+            {% if log.team_side == "H" %}
+              {{ log.team.name }} vs {{ log.opponent_team.name }}
+            {% else %}
+              {{ log.opponent_team.name }} vs {{ log.team.name }}
+            {% endif %}
+          {% else %}
+            {{ log.team.name }}
+          {% endif %}
+        </td>
+
+        <td>
+          {% if log.opponent_team %}
+            {{ log.home_score }} : {{ log.away_score }}
+
+            {% if log.home_score > log.away_score %}
+              <span class="badge bg-success ms-2">主勝</span>
+            {% elif log.home_score < log.away_score %}
+              <span class="badge bg-danger ms-2">主敗</span>
+            {% else %}
+              <span class="badge bg-secondary ms-2">和局</span>
+            {% endif %}
+
+          {% else %}
+            {{ log.get_result_display }}
+          {% endif %}
+        </td>
+
+        <td>{{ log.stadium }}</td>
+        <td class="text-truncate" style="max-width:280px">{{ log.note }}</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="6" class="text-muted">目前沒有資料</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

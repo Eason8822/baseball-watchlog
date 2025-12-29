@@ -1,0 +1,35 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">{{ league.name }} 勝率排行（依你的紀錄）</h3>
+
+<div class="table-responsive">
+<table class="table table-bordered align-middle">
+  <thead>
+    <tr>
+      <th>#</th>
+      <th>球隊</th>
+      <th>勝</th>
+      <th>敗</th>
+      <th>和</th>
+      <th>場次</th>
+      <th>勝率</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in rows %}
+      <tr>
+        <td>{{ forloop.counter }}</td>
+        <td>{{ r.team.name }}</td>
+        <td>{{ r.w }}</td>
+        <td>{{ r.l }}</td>
+        <td>{{ r.t }}</td>
+        <td>{{ r.gp }}</td>
+        <td>{{ r.win_pct|floatformat:3 }}</td>
+      </tr>
+    {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<a class="btn btn-outline-secondary" href="{% url 'dashboard' %}?league={{ league.slug }}">回 Dashboard</a>
+{% endblock %}
