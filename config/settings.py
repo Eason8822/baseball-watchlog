@@ -28,11 +28,17 @@ SECRET_KEY = 'django-insecure-q$d_=yj2v^5b$s*dwm)9$*3(6k1)0)zx-ph&kch$hb^!vdaee=
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ["*"]
+_allowed = os.getenv("ALLOWED_HOSTS", "")
+ALLOWED_HOSTS = [x.strip() for x in _allowed.split(",") if x.strip()] or ["*"]
+
 CSRF_TRUSTED_ORIGINS = []
 
-DEBUG = os.getenv("DEBUG", "0") == "1"
-SECRET_KEY = os.getenv("SECRET_KEY", "dev-secret-key")
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+USE_X_FORWARDED_HOST = True
+
+# CSRF trusted origins（從環境變數讀，逗號分隔）
+_csrf = os.getenv("CSRF_TRUSTED_ORIGINS", "")
+CSRF_TRUSTED_ORIGINS = [x.strip() for x in _csrf.split(",") if x.strip()]
 
 
 # Application definition
